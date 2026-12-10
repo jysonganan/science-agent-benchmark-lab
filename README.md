@@ -23,43 +23,7 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The lab uses browser-native
 | `dist/benchmark.mjs` | Synthetic fixtures, spec generation, replay, and scoring |
 | `dist/style.css` | Layout and styles |
 
-## Publish the lab on GitHub Pages
 
-Create an empty **public** repository named `benchmark-lab` in your GitHub account. Leave the README option unchecked because this ZIP already includes one. Extract the ZIP and open a terminal in the `science-agent-benchmark-lab` folder. Replace `YOUR-USERNAME` with your GitHub username.
-
-```sh
-git init -b main
-git add README.md .gitignore dist/ .github/workflows/pages.yml
-git commit -m "Publish the science-agent benchmark lab"
-git remote add origin "https://github.com/YOUR-USERNAME/benchmark-lab.git"
-git push -u origin main
-```
-
-1. Open the GitHub repo. Under **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
-2. Open **Actions → Publish benchmark lab → Run workflow**, select `main`, and run it. The included `.github/workflows/pages.yml` publishes the static files in `dist/`.
-3. When the run succeeds, open the URL shown in **Settings → Pages**. For a repo named `benchmark-lab`, it will normally be `https://YOUR-USERNAME.github.io/benchmark-lab/`.
-4. On the published site, open **Task Designer** and click **Score replay**. The default careful run should pass at **100/100**. Confirm that **Download JSON** exports the spec.
-
-For a later public release, push the reviewed version to `main` and run **Publish benchmark lab** again. The workflow starts when you run it from the Actions tab.
-
-[GitHub Pages publishing documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
-
-## Link to the lab from a future portfolio
-
-Create the portfolio separately in a repository named `YOUR-USERNAME.github.io`. Add a project card to your portfolio that links to the live lab. Replace the URL below with the one GitHub shows for the deployed lab.
-
-```html
-<article>
-  <h3><a href="https://YOUR-USERNAME.github.io/benchmark-lab/">Science Agent Benchmark Lab</a></h3>
-  <p>Explore science-agent evaluation design, replay scored trajectories, and build evaluation specs for synthetic scientific and clinical tasks.</p>
-</article>
-```
-
-## Use the private preview and optional public release on ChatGPT Sites
-
-Follow steps 1 and 2 below to preview a commit privately. If GitHub Pages is your public release, run the Pages workflow on the same reviewed revision after checking the preview. Step 3 applies when you also want to update the public ChatGPT Site.
-
-The lab is a static site. Serve `dist/` as the web root. It contains the HTML, CSS, and JavaScript modules that go into both deployments. The public Git repo tracks the app source, and each existing ChatGPT Site keeps its own hosting manifest and access settings. Publish updates manually through Sites.
 
 ### 1. Package the Git commit
 
