@@ -1,0 +1,6 @@
+# Site-specific deployment configuration and local credentials
+.openai/
+.sites-checkout/
+.env
+.env.*
+.DS_Store

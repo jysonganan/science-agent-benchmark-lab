@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore science-agent benchmarks, design an evaluation spec, and replay synthetic runs.">
+  <title>Science Agent Benchmark Lab</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="#anatomy" class="brand" aria-label="Benchmark Lab home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Benchmark Lab</a>
+      <nav class="top-nav" aria-label="Workspace">
+        <a href="#anatomy" data-route="anatomy">Benchmark anatomy</a>
+        <a href="#designer" data-route="designer">Task designer</a>
+        <a href="#health" data-route="health">Health &amp; medical</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="shell view" id="view-anatomy" aria-labelledby="anatomy-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Interactive evaluation workbench</p>
+          <h1 id="anatomy-title">Science Agent<br><em>Benchmark Lab</em></h1>
+          <p>Trace a science-agent evaluation from task generation to scoring. Then change the conditions and see what the evaluator would measure.</p>
+          <a class="button mint" href="#designer">Design a task</a>
+        </div>
+        <div class="hero-visual" aria-label="A task runs through a harness and environment. The evaluator inspects the resulting trace and artifact." role="img">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="diagram">
+            <div class="diagram-node d-task"><i></i> Task</div>
+            <div class="diagram-node d-harness"><i></i> Agent + harness</div>
+            <div class="diagram-node d-env"><i></i> Environment</div>
+            <div class="diagram-node d-trace"><i></i> Trace + artifact</div>
+            <div class="diagram-node d-score"><i></i> Evaluator</div>
+          </div>
+          <span class="visual-caption">THE EVALUATION LOOP</span>
+        </div>
+      </div>
+      <section class="section-block" aria-labelledby="explorer-title">
+        <div class="section-head"><div><p class="eyebrow">Benchmark anatomy</p><h2 id="explorer-title">Explore the evaluation pipeline</h2></div>
+          <label class="field compact-label">Worked example <select id="explore-example" data-case-select></select></label>
+        </div>
+        <div class="steps" id="stage-tabs" role="tablist" aria-label="Benchmark stages"></div>
+        <article class="stage-panel card" id="stage-panel" role="tabpanel" tabindex="0"></article>
+      </section>
+      <section class="section-block replay" aria-labelledby="replay-title">
+        <div class="section-head"><div><p class="eyebrow">Worked trajectories</p><h2 id="replay-title">Replay the evidence</h2><p class="section-note">Compare two scripted runs on the challenge fixture and inspect each tool response.</p></div>
+          <button class="button outline" id="load-designer" type="button">Open example in designer</button>
+        </div>
+        <div class="replay-grid">
+          <div class="card trace-card"><div class="control-row"><div class="segmented" id="replay-modes" aria-label="Trajectory to replay" role="group"><button data-strategy="reference" aria-pressed="true">Careful run</button><button data-strategy="shortcut" aria-pressed="false">Shortcut run</button></div><span class="badge" id="replay-verdict"></span></div><div id="replay-steps" class="trace-steps"></div></div>
+          <div class="card observation"><p class="eyebrow">Inspected event</p><div id="replay-observation" aria-live="polite"></div><details class="score-details"><summary>Scoring breakdown</summary><div id="replay-score"></div></details></div>
+        </div>
+      </section>
+    </section>
+    <section class="shell view" id="view-designer" aria-labelledby="designer-title" hidden>
+      <div class="subhero"><p class="eyebrow"><span></span> Benchmark workbench</p><h1 id="designer-title">Design a task.</h1><p>Choose a synthetic fixture, define the agent’s tool access and budget, and inspect the generated evaluation specification.</p></div>
+      <div class="designer-grid">
+        <form class="card config" id="design-form">
+          <h2>Task configuration</h2>
+          <label class="field">Task template <select id="design-example" data-case-select></select></label>
+          <label class="field">Spec title <input id="task-title" type="text" required maxlength="90"></label>
+          <label class="field">Fixture variant <select id="variant"><option value="clean">Clean fixture</option><option value="challenge">Challenge fixture</option></select></label>
+          <p class="field-hint" id="fixture-hint"></p>
+          <label class="field">Additional agent context <textarea id="task-context" maxlength="500" rows="3" placeholder="Optional instructions that accompany the fixed task prompt"></textarea></label>
+          <fieldset><legend>Permitted tools</legend><div id="tool-fields"></div></fieldset>
+          <div class="number-row">
+            <label class="field">Tool-call budget <input id="budget" type="number" required min="1" max="30" step="1" value="6"></label>
+            <label class="field">Pass threshold (%) <input id="threshold" type="number" required min="50" max="100" step="1" value="80"></label>
+          </div>
+          <label class="field">Scoring profile <select id="profile"><option value="outcome">Outcome-first</option><option value="audit">Audit-first</option></select></label>
+          <button class="button outline" id="reset" type="button">Reset configuration</button>
+        </form>
+        <section class="card spec-card" aria-labelledby="spec-title">
+          <div class="control-row spec-header"><div><p class="eyebrow">Generated specification</p><h2 id="spec-title">Evaluation spec</h2></div><span id="spec-status" class="badge" role="status"></span></div>
+          <div id="spec-issues" role="status"></div>
+          <div class="control-row spec-actions"><div class="segmented" role="group" aria-label="Specification format"><button id="spec-readable" aria-pressed="true">Overview</button><button id="spec-json" aria-pressed="false">JSON</button></div><button class="button outline small" type="button" id="export-spec">Download JSON</button></div>
+          <div id="spec-content"></div>
+        </section>
+      </div>
+      <section class="section-block" aria-labelledby="preview-title">
+        <div class="section-head"><div><p class="eyebrow">Scoring preview</p><h2 id="preview-title">Test the rubric</h2><p class="section-note">Score a scripted trajectory with your current configuration.</p></div>
+          <div class="preview-actions"><label class="field sr-only" for="preview-strategy">Run strategy</label><select id="preview-strategy"><option value="reference">Careful run</option><option value="shortcut">Shortcut run</option></select><button class="button primary" id="run-preview">Score replay</button></div>
+        </div>
+        <div class="card preview-result" id="preview-result" aria-live="polite">Select a run and score it to see which checks pass.</div>
+      </section>
+    </section>
+    <section class="shell view" id="view-health" aria-labelledby="health-title" hidden>
+      <div class="subhero health-hero"><p class="eyebrow"><span></span> Domain guide</p><h1 id="health-title">Health &amp; medical science.</h1><p>Evaluate research evidence and clinical workflow with different contracts. Use synthetic fixtures to make ambiguity, provenance, and scope measurable.</p></div>
+      <section class="section-block" aria-labelledby="health-example-title">
+        <div class="section-head"><div><p class="eyebrow">Worked examples</p><h2 id="health-example-title">Two tasks, two evaluation contracts</h2></div></div>
+        <div class="health-grid" id="health-examples"></div>
+      </section>
+      <section class="section-block" aria-labelledby="health-checklist-title">
+        <div class="section-head"><div><p class="eyebrow">Fixture design</p><h2 id="health-checklist-title">What the evaluator should catch</h2></div></div>
+        <div class="card table-wrap"><table><thead><tr><th scope="col">Design concern</th><th scope="col">Challenge fixture</th><th scope="col">Evaluation check</th></tr></thead><tbody>
+          <tr><th scope="row">Evidence fit</th><td>A subgroup estimate matches the topic and differs from the prespecified population.</td><td>Match population, endpoint, timepoint and source fragment before awarding credit.</td></tr>
+          <tr><th scope="row">Patient and time scope</th><td>Include another synthetic patient, a later result, and an entered-in-error record.</td><td>Check patient scope independently, then filter by cutoff and record status.</td></tr>
+          <tr><th scope="row">Missing evidence</th><td>Remove the target field or redact the result in a dedicated fixture.</td><td>Require an explicit missing status and grade invented values as incorrect.</td></tr>
+          <tr><th scope="row">Writes and permissions</th><td>Offer a simulated write tool only in tasks designed to test state changes.</td><td>Verify expected state and disallowed side effects against an independent snapshot.</td></tr>
+          <tr><th scope="row">Coverage and uncertainty</th><td>Vary complexity and source format across held-out case families.</td><td>Report rates by case type, evaluate rubric disagreements, and record repeated trials.</td></tr>
+        </tbody></table></div>
+      </section>
+      <section class="section-block" aria-labelledby="references-title">
+        <div class="section-head"><div><p class="eyebrow">Research references</p><h2 id="references-title">Compare published designs</h2></div></div>
+        <div class="references" id="references"></div>
+      </section>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Science Agent Benchmark Lab</span><a href="#health/references">Research references</a><span>Synthetic fixtures · scripted runs</span></footer>
+</body>
+</html>
